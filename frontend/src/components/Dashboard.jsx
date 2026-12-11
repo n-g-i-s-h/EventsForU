@@ -4,12 +4,15 @@ import axios from "axios";
 
 import Events from "./Events";
 import CreateEvent from "./CreateEvent";
+import Tasks from "./Tasks";
 
 function Dashboard() {
   const navigate = useNavigate();
 
+  // State
   const [user, setUser] = useState(null);
   const [events, setEvents] = useState([]);
+  const [tasks, setTasks] = useState({});
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -18,11 +21,22 @@ function Dashboard() {
   const [activeMenu, setActiveMenu] = useState("Dashboard");
 
   const [editingEvent, setEditingEvent] = useState(null);
+  const [selectedTaskEvent, setSelectedTaskEvent] = useState("");
 
-  // Fetch user profile and events
+  // Authentication headers
+  const getAuthHeaders = () => ({
+    Authorization: `Bearer ${localStorage.getItem("access_token")}`,
+  });
+
+  // Fetch user profile, events and tasks
   useEffect(() => {
     const fetchDashboardData = async () => {
       const token = localStorage.getItem("access_token");
+
+      if (!token) {
+        navigate("/login");
+        return;
+      }
 
       try {
         const headers = {
@@ -30,13 +44,44 @@ function Dashboard() {
         };
 
         const [profileResponse, eventsResponse] = await Promise.all([
-          axios.get("http://127.0.0.1:8000/api/accounts/profile/", { headers }),
-
-          axios.get("http://127.0.0.1:8000/api/events/", { headers }),
+          axios.get("http://127.0.0.1:8000/api/accounts/profile/", {
+            headers,
+          }),
+          axios.get("http://127.0.0.1:8000/api/events/", {
+            headers,
+          }),
         ]);
 
+        const fetchedEvents = eventsResponse.data;
+
         setUser(profileResponse.data);
-        setEvents(eventsResponse.data);
+        setEvents(fetchedEvents);
+
+        // Automatically select the first event
+        if (fetchedEvents.length > 0) {
+          setSelectedTaskEvent(String(fetchedEvents[0].id));
+        }
+
+        // Fetch tasks for every event
+        const taskResponses = await Promise.allSettled(
+          fetchedEvents.map((event) =>
+            axios.get(`http://127.0.0.1:8000/api/events/${event.id}/tasks/`, {
+              headers,
+            }),
+          ),
+        );
+
+        // Organise tasks by event ID
+        const tasksByEvent = {};
+
+        fetchedEvents.forEach((event, index) => {
+          const result = taskResponses[index];
+
+          tasksByEvent[event.id] =
+            result.status === "fulfilled" ? result.value.data : [];
+        });
+
+        setTasks(tasksByEvent);
       } catch (err) {
         console.error(err);
 
@@ -66,6 +111,12 @@ function Dashboard() {
   const handleEventCreated = (newEvent) => {
     setEvents((previousEvents) => [newEvent, ...previousEvents]);
 
+    setTasks((previousTasks) => ({
+      ...previousTasks,
+      [newEvent.id]: [],
+    }));
+
+    setSelectedTaskEvent(String(newEvent.id));
     setActiveMenu("My Events");
   };
 
@@ -85,24 +136,142 @@ function Dashboard() {
       return;
     }
 
-    const token = localStorage.getItem("access_token");
-
     try {
       await axios.delete(`http://127.0.0.1:8000/api/events/${eventId}/`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
+        headers: getAuthHeaders(),
       });
 
-      // Remove the deleted event from the dashboard
       setEvents((previousEvents) =>
         previousEvents.filter((event) => event.id !== eventId),
       );
+
+      // Remove tasks belonging to the deleted event
+      setTasks((previousTasks) => {
+        const updatedTasks = { ...previousTasks };
+        delete updatedTasks[eventId];
+        return updatedTasks;
+      });
+
+      // Select another event if the deleted event was selected
+      if (String(eventId) === selectedTaskEvent) {
+        const remainingEvents = events.filter((event) => event.id !== eventId);
+
+        setSelectedTaskEvent(
+          remainingEvents.length > 0 ? String(remainingEvents[0].id) : "",
+        );
+      }
 
       alert("Event deleted successfully.");
     } catch (err) {
       console.error(err);
       alert("Unable to delete event. Please try again.");
+    }
+  };
+
+  // Handle updating an event
+  const handleEventUpdated = (updatedEvent) => {
+    setEvents((previousEvents) =>
+      previousEvents.map((event) =>
+        event.id === updatedEvent.id ? updatedEvent : event,
+      ),
+    );
+
+    setEditingEvent(null);
+    setActiveMenu("My Events");
+  };
+
+  // Create a task
+  const handleTaskCreated = async (taskData) => {
+    const eventId = Number(selectedTaskEvent);
+
+    const response = await axios.post(
+      `http://127.0.0.1:8000/api/events/${eventId}/tasks/`,
+      taskData,
+      { headers: getAuthHeaders() },
+    );
+
+    setTasks((previousTasks) => ({
+      ...previousTasks,
+      [eventId]: [response.data, ...(previousTasks[eventId] || [])],
+    }));
+  };
+
+  // Edit a task
+  const handleTaskEdit = async (task, taskData) => {
+    const response = await axios.patch(
+      `http://127.0.0.1:8000/api/events/tasks/${task.id}/`,
+      taskData,
+      { headers: getAuthHeaders() },
+    );
+
+    const eventId = Number(selectedTaskEvent);
+
+    setTasks((previousTasks) => ({
+      ...previousTasks,
+      [eventId]: (previousTasks[eventId] || []).map((existingTask) =>
+        existingTask.id === task.id ? response.data : existingTask,
+      ),
+    }));
+  };
+
+  // Delete a task
+  const handleTaskDelete = async (taskId) => {
+    const confirmDelete = window.confirm(
+      "Are you sure you want to delete this task?",
+    );
+
+    if (!confirmDelete) {
+      return;
+    }
+
+    try {
+      await axios.delete(`http://127.0.0.1:8000/api/events/tasks/${taskId}/`, {
+        headers: getAuthHeaders(),
+      });
+
+      const eventId = Number(selectedTaskEvent);
+
+      setTasks((previousTasks) => ({
+        ...previousTasks,
+        [eventId]: (previousTasks[eventId] || []).filter(
+          (task) => task.id !== taskId,
+        ),
+      }));
+
+      alert("Task deleted successfully.");
+    } catch (err) {
+      console.error(err);
+      alert("Unable to delete task. Please try again.");
+    }
+  };
+
+  // Update task status
+  const handleTaskStatusChange = async (task) => {
+    const nextStatus =
+      task.status === "todo"
+        ? "in_progress"
+        : task.status === "in_progress"
+          ? "completed"
+          : "todo";
+
+    try {
+      const response = await axios.patch(
+        `http://127.0.0.1:8000/api/events/tasks/${task.id}/`,
+        { status: nextStatus },
+        { headers: getAuthHeaders() },
+      );
+
+      const eventId = Number(selectedTaskEvent);
+
+      setTasks((previousTasks) => ({
+        ...previousTasks,
+        [eventId]: (previousTasks[eventId] || []).map((existingTask) =>
+          existingTask.id === task.id ? response.data : existingTask,
+        ),
+      }));
+    } catch (err) {
+      console.error(err);
+      alert("Unable to update task status. Please try again.");
     }
   };
 
@@ -116,6 +285,12 @@ function Dashboard() {
   // Get the three most recent events
   const recentEvents = events.slice(0, 3);
 
+  // Calculate total tasks across all events
+  const totalTasks = Object.values(tasks).reduce(
+    (total, eventTasks) => total + eventTasks.length,
+    0,
+  );
+
   // Sidebar navigation styles
   const getNavStyle = (menu) => ({
     color: activeMenu === menu ? "#FFFFFF" : "#514638",
@@ -128,10 +303,12 @@ function Dashboard() {
     alignItems: "center",
   });
 
+  // Loading state
   if (loading) {
     return <div className="text-center py-5">Loading your dashboard...</div>;
   }
 
+  // Error state
   if (error) {
     return (
       <div className="container py-5">
@@ -180,7 +357,9 @@ function Dashboard() {
           {/* DASHBOARD */}
           <a
             href="#"
-            className={`nav-link sidebar-nav-link ${activeMenu === "Dashboard" ? "active" : ""}`}
+            className={`nav-link sidebar-nav-link ${
+              activeMenu === "Dashboard" ? "active" : ""
+            }`}
             style={getNavStyle("Dashboard")}
             onClick={(e) => {
               e.preventDefault();
@@ -194,10 +373,13 @@ function Dashboard() {
           {/* CREATE EVENT */}
           <a
             href="#"
-            className={`nav-link sidebar-nav-link ${activeMenu === "Create Event" ? "active" : ""}`}
+            className={`nav-link sidebar-nav-link ${
+              activeMenu === "Create Event" ? "active" : ""
+            }`}
             style={getNavStyle("Create Event")}
             onClick={(e) => {
               e.preventDefault();
+              setEditingEvent(null);
               setActiveMenu("Create Event");
             }}
           >
@@ -208,7 +390,9 @@ function Dashboard() {
           {/* MY EVENTS */}
           <a
             href="#"
-            className={`nav-link sidebar-nav-link ${activeMenu === "My Events" ? "active" : ""}`}
+            className={`nav-link sidebar-nav-link ${
+              activeMenu === "My Events" ? "active" : ""
+            }`}
             style={getNavStyle("My Events")}
             onClick={(e) => {
               e.preventDefault();
@@ -222,7 +406,9 @@ function Dashboard() {
           {/* TASKS */}
           <a
             href="#"
-            className={`nav-link sidebar-nav-link ${activeMenu === "Tasks" ? "active" : ""}`}
+            className={`nav-link sidebar-nav-link ${
+              activeMenu === "Tasks" ? "active" : ""
+            }`}
             style={getNavStyle("Tasks")}
             onClick={(e) => {
               e.preventDefault();
@@ -236,7 +422,9 @@ function Dashboard() {
           {/* TEAM */}
           <a
             href="#"
-            className={`nav-link sidebar-nav-link ${activeMenu === "Team" ? "active" : ""}`}
+            className={`nav-link sidebar-nav-link ${
+              activeMenu === "Team" ? "active" : ""
+            }`}
             style={getNavStyle("Team")}
             onClick={(e) => {
               e.preventDefault();
@@ -250,7 +438,9 @@ function Dashboard() {
           {/* SETTINGS */}
           <a
             href="#"
-            className={`nav-link sidebar-nav-link ${activeMenu === "Settings" ? "active" : ""}`}
+            className={`nav-link sidebar-nav-link ${
+              activeMenu === "Settings" ? "active" : ""
+            }`}
             style={getNavStyle("Settings")}
             onClick={(e) => {
               e.preventDefault();
@@ -327,8 +517,10 @@ function Dashboard() {
               <div className="col-md-4">
                 <div className="card border-0 shadow-sm p-4 h-100">
                   <h6 className="text-secondary">My Tasks</h6>
-                  <h2 className="fw-bold">0</h2>
-                  <p className="mb-0 text-secondary">Tasks assigned</p>
+                  <h2 className="fw-bold">{totalTasks}</h2>
+                  <p className="mb-0 text-secondary">
+                    Tasks across your events
+                  </p>
                 </div>
               </div>
 
@@ -366,6 +558,7 @@ function Dashboard() {
         {activeMenu === "My Events" && (
           <>
             <h2 className="fw-bold mb-4">My Events</h2>
+
             <Events
               events={events}
               onDelete={handleDeleteEvent}
@@ -374,23 +567,16 @@ function Dashboard() {
           </>
         )}
 
-        {/* CREATE EVENT */}
+        {/* CREATE OR EDIT EVENT */}
         {activeMenu === "Create Event" && (
           <CreateEvent
             onEventCreated={handleEventCreated}
             editingEvent={editingEvent}
-            onEventUpdated={(updatedEvent) => {
-              setEvents((previousEvents) =>
-                previousEvents.map((event) =>
-                  event.id === updatedEvent.id ? updatedEvent : event,
-                ),
-              );
-
+            onEventUpdated={handleEventUpdated}
+            onCancel={() => {
+              setActiveMenu("Dashboard");
               setEditingEvent(null);
-              setActiveMenu("My Events");
             }}
-            onCancel={() => 
-              {setActiveMenu("Dashboard"); setEditingEvent(null);}}
           />
         )}
 
@@ -398,7 +584,47 @@ function Dashboard() {
         {activeMenu === "Tasks" && (
           <div>
             <h2 className="fw-bold mb-3">My Tasks</h2>
-            <p className="text-secondary">Your event tasks will appear here.</p>
+
+            <p className="text-secondary mb-4">
+              Organise and track the tasks for your events.
+            </p>
+
+            {events.length === 0 ? (
+              <div className="alert alert-info">
+                You need to create an event before adding tasks.
+              </div>
+            ) : (
+              <>
+                {/* EVENT SELECTOR */}
+                <div className="mb-4">
+                  <label htmlFor="taskEvent" className="form-label fw-semibold">
+                    Select Event
+                  </label>
+
+                  <select
+                    id="taskEvent"
+                    className="form-select"
+                    value={selectedTaskEvent}
+                    onChange={(e) => setSelectedTaskEvent(e.target.value)}
+                  >
+                    {events.map((event) => (
+                      <option key={event.id} value={event.id}>
+                        {event.title}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                {/* TASK COMPONENT */}
+                <Tasks
+                  tasks={tasks[selectedTaskEvent] || []}
+                  onTaskCreated={handleTaskCreated}
+                  onEdit={handleTaskEdit}
+                  onDelete={handleTaskDelete}
+                  onStatusChange={handleTaskStatusChange}
+                />
+              </>
+            )}
           </div>
         )}
 
@@ -406,6 +632,7 @@ function Dashboard() {
         {activeMenu === "Team" && (
           <div>
             <h2 className="fw-bold mb-3">My Team</h2>
+
             <p className="text-secondary">
               Manage your event collaborators here.
             </p>
@@ -416,6 +643,7 @@ function Dashboard() {
         {activeMenu === "Settings" && (
           <div>
             <h2 className="fw-bold mb-3">Settings</h2>
+
             <p className="text-secondary">
               Manage your account and application preferences here.
             </p>
