@@ -1,9 +1,9 @@
 
 from rest_framework import generics, permissions
-from rest_framework.exceptions import NotFound
+from rest_framework.exceptions import NotFound, ValidationError
 
-from .models import Event, Task
-from .serializers import EventSerializer, TaskSerializer
+from .models import Event, Task, EventMember
+from .serializers import EventSerializer, TaskSerializer, EventMemberSerializer
 
 
 class EventListCreateView(generics.ListCreateAPIView):
@@ -57,3 +57,48 @@ class TaskDetailView(generics.RetrieveUpdateDestroyAPIView):
         return Task.objects.filter(
             event__organizer=self.request.user
         )
+
+
+class EventMemberListCreateView(generics.ListCreateAPIView):
+    serializer_class = EventMemberSerializer
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get_event(self):
+        try:
+            return Event.objects.get(
+                id=self.kwargs['event_id'],
+                organizer=self.request.user
+            )
+        except Event.DoesNotExist:
+            raise NotFound("Event not found.")
+
+    def get_queryset(self):
+        event = self.get_event()
+
+        return EventMember.objects.filter(
+            event=event
+        ).select_related('user')
+
+    def perform_create(self, serializer):
+        event = self.get_event()
+        user = serializer.validated_data['user']
+
+        if EventMember.objects.filter(
+            event=event,
+            user=user
+        ).exists():
+            raise ValidationError(
+                "This user is already a member of the event."
+            )
+
+        serializer.save(event=event)
+
+
+class EventMemberDetailView(generics.RetrieveDestroyAPIView):
+    serializer_class = EventMemberSerializer
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get_queryset(self):
+        return EventMember.objects.filter(
+            event__organizer=self.request.user
+        ).select_related('user')

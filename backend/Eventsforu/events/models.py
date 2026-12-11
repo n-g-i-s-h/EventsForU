@@ -83,3 +83,36 @@ class Task(models.Model):
 
     def __str__(self):
         return self.title
+
+class EventMember(models.Model):
+
+    ROLE_CHOICES = [
+        ('co-organizer', 'Co-organizer'),
+        ('member', 'Team Member'),
+    ]
+
+    event = models.ForeignKey(
+        Event,
+        on_delete=models.CASCADE,
+        related_name='team_members'
+    )
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='event_memberships'
+    )
+
+    role = models.CharField(
+        max_length=20,
+        choices=ROLE_CHOICES,
+        default='member'
+    )
+
+    joined_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ('event', 'user')
+
+    def __str__(self):
+        return f"{self.user} - {self.event.title} ({self.role})"

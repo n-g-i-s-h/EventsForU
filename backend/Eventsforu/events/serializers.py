@@ -1,6 +1,9 @@
 
+from django.contrib.auth import get_user_model
 from rest_framework import serializers
-from .models import Event, Task
+from .models import Event, Task, EventMember
+
+User = get_user_model()
 
 
 class EventSerializer(serializers.ModelSerializer):
@@ -52,3 +55,32 @@ class TaskSerializer(serializers.ModelSerializer):
             'updated_at',
             
         ]
+
+class EventMemberSerializer(serializers.ModelSerializer):
+    username = serializers.CharField(
+        source='user.username',
+        read_only=True
+    )
+
+    email = serializers.EmailField(
+        source='user.email',
+        read_only=True
+    )
+
+    user = serializers.PrimaryKeyRelatedField(
+        queryset=User.objects.all()
+    )
+
+    class Meta:
+        model = EventMember
+        fields = [
+            'id',
+            'event',
+            'user',
+            'username',
+            'email',
+            'role',
+            'joined_at',
+        ]
+
+        read_only_fields = ['id', 'event', 'joined_at']
