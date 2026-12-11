@@ -1,6 +1,6 @@
 
 from django.contrib import admin
-from .models import Event
+from .models import Event, Task
 
 
 @admin.register(Event)
@@ -16,4 +16,20 @@ class EventAdmin(admin.ModelAdmin):
 
     list_filter = ('status', 'date')
     search_fields = ('title', 'location', 'organizer__username')
+    ordering = ('-created_at',)
+
+
+@admin.register(Task)
+class TaskAdmin(admin.ModelAdmin):
+    list_display = (
+        'title',
+        'event',
+        'due_date',
+        'status',
+        'priority',
+  
+
+    )
+    list_filter = ('status', "priority")
+    search_fields = ('title', 'event__title')
     ordering = ('-created_at',)
