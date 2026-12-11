@@ -8,6 +8,8 @@ import Tasks from "./Tasks";
 
 import Team from "./Team";
 
+import Finance from "./Finance";
+
 function Dashboard() {
   const navigate = useNavigate();
 
@@ -437,6 +439,22 @@ function Dashboard() {
             {!collapsed && "Team"}
           </a>
 
+          {/* FINANCE */}
+          <a
+            href="#"
+            className={`nav-link sidebar-nav-link ${
+              activeMenu === "Finance" ? "active" : ""
+            }`}
+            style={getNavStyle("Finance")}
+            onClick={(e) => {
+              e.preventDefault();
+              setActiveMenu("Finance");
+            }}
+          >
+            <i className="lni lni-wallet me-2"></i>
+            {!collapsed && "Finance"}
+          </a>
+
           {/* SETTINGS */}
           <a
             href="#"
@@ -631,10 +649,9 @@ function Dashboard() {
         )}
 
         {/* TEAM */}
-        {activeMenu === "Team" && (
+        {activeMenu === "Team" && <Team events={events} />}
 
-          <Team events={events} />
-        )}
+        {activeMenu === "Finance" && <Finance events={events} />}
 
         {/* SETTINGS */}
         {activeMenu === "Settings" && (
