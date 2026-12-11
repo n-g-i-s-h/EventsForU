@@ -2,3 +2,16 @@
 @import url('/assets/css/animate.css');
 @import url('/assets/css/lineicons.css');
 @import url('/assets/css/ud-styles.css');
+
+
+/* Sidebar navigation */
+.sidebar-nav-link {
+  transition: all 0.2s ease;
+}
+
+/* Hover effect for inactive links */
+.sidebar-nav-link:not(.active):hover {
+  background-color: #E8DDCA !important;
+  color: #514638 !important;
+  transform: translateX(3px);
+}
