@@ -6,6 +6,8 @@ import Events from "./Events";
 import CreateEvent from "./CreateEvent";
 import Tasks from "./Tasks";
 
+import Team from "./Team";
+
 function Dashboard() {
   const navigate = useNavigate();
 
@@ -630,13 +632,8 @@ function Dashboard() {
 
         {/* TEAM */}
         {activeMenu === "Team" && (
-          <div>
-            <h2 className="fw-bold mb-3">My Team</h2>
 
-            <p className="text-secondary">
-              Manage your event collaborators here.
-            </p>
-          </div>
+          <Team events={events} />
         )}
 
         {/* SETTINGS */}
