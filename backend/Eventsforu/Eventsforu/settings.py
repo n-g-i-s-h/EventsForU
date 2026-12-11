@@ -48,6 +48,7 @@ INSTALLED_APPS = [
     "corsheaders",
     "accounts",
     "events",
+    "finance",
 ]
 
 #Custom user model

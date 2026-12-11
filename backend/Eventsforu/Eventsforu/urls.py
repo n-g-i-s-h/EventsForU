@@ -11,4 +11,7 @@ urlpatterns = [
     
     #Event management
     path('api/events/', include('events.urls')),
+
+    #Finances
+    path('api/finance/', include('finance.urls')),
 ]
