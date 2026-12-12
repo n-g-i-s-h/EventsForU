@@ -14,4 +14,7 @@ urlpatterns = [
 
     #Finances
     path('api/finance/', include('finance.urls')),
+
+    #Vendors
+    path('api/vendors/', include('vendors.urls')),
 ]
