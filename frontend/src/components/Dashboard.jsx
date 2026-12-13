@@ -12,6 +12,7 @@ import Finance from "./Finance";
 
 import Vendors from "./Vendors";
 
+import Registrations from "./Registrations";
 
 function Dashboard() {
   const navigate = useNavigate();
@@ -474,6 +475,22 @@ function Dashboard() {
             {!collapsed && "Vendors"}
           </a>
 
+          {/* GUEST MANAGEMENT */}
+          <a
+            href="#"
+            className={`nav-link sidebar-nav-link ${
+              activeMenu === "Registrations" ? "active" : ""
+            }`}
+            style={getNavStyle("Registrations")}
+            onClick={(e) => {
+              e.preventDefault();
+              setActiveMenu("Registrations");
+            }}
+          >
+            <i className="lni lni-users me-2"></i>
+            {!collapsed && "Guest Management"}
+          </a>
+
           {/* SETTINGS */}
           <a
             href="#"
@@ -673,6 +690,8 @@ function Dashboard() {
         {activeMenu === "Finance" && <Finance events={events} />}
 
         {activeMenu === "Vendors" && <Vendors events={events} />}
+
+        {activeMenu === "Registrations" && <Registrations events={events} />}
 
         {/* SETTINGS */}
         {activeMenu === "Settings" && (
