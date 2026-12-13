@@ -26,6 +26,11 @@ function Navbar() {
               </a>
             </li>
             <li className="nav-item">
+              <a className="nav-link" href="/events">
+                Discover Events
+              </a>
+            </li>
+            <li className="nav-item">
               <a className="nav-link" href="#features">
                 Features
               </a>

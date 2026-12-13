@@ -10,6 +10,7 @@ import Login from "./components/Login";
 import Register from "./components/Register";
 import RequireAuth from "./components/RequireAuth";
 import Dashboard from "./components/Dashboard";
+import PublicEvents from "./components/PublicEvents";
 
 function Home() {
   return (
@@ -29,6 +30,9 @@ function App() {
       <Route path="/" element={<Home />} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
+      <Route path="/events" element={<PublicEvents />} />
+      <Route path="/events/:id" element={<PublicEvents />} />
+
       
       <Route
         path="/dashboard"

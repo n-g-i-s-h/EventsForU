@@ -12,6 +12,7 @@ import Finance from "./Finance";
 
 import Vendors from "./Vendors";
 
+
 function Dashboard() {
   const navigate = useNavigate();
 
