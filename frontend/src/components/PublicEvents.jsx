@@ -23,6 +23,13 @@ function PublicEvents() {
   const [registrationError, setRegistrationError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
+  // Ticket selection states
+  const [ticketTypes, setTicketTypes] = useState([]);
+  const [selectedTicket, setSelectedTicket] = useState("");
+  const [ticketQuantity, setTicketQuantity] = useState(1);
+  const [ticketLoading, setTicketLoading] = useState(false);
+  const [ticketError, setTicketError] = useState("");
+
   // Fetch public events or individual event details
   useEffect(() => {
     const fetchEvents = async () => {
@@ -59,24 +66,76 @@ function PublicEvents() {
     fetchEvents();
   }, [id]);
 
+  // Fetch available ticket types for the selected event
+  useEffect(() => {
+    if (!id) {
+      setTicketTypes([]);
+      setSelectedTicket("");
+      return;
+    }
+
+    const fetchTicketTypes = async () => {
+      setTicketLoading(true);
+      setTicketError("");
+
+      try {
+        const response = await axios.get(
+          `http://127.0.0.1:8000/api/tickets/public/${id}/`,
+        );
+
+        const data = Array.isArray(response.data)
+          ? response.data
+          : response.data.results || [];
+
+        setTicketTypes(data);
+
+        if (data.length > 0) {
+          setSelectedTicket(String(data[0].id));
+        } else {
+          setSelectedTicket("");
+        }
+      } catch (err) {
+        console.error("Error fetching ticket types:", err);
+        setTicketError("Unable to load available tickets.");
+        setTicketTypes([]);
+      } finally {
+        setTicketLoading(false);
+      }
+    };
+
+    fetchTicketTypes();
+  }, [id]);
+
   // Handle guest registration
+
   const handleRegistration = async (e) => {
     e.preventDefault();
+
+    if (!selectedTicket) {
+      setRegistrationError("Please select a ticket.");
+      return;
+    }
 
     setSubmitting(true);
     setRegistrationMessage("");
     setRegistrationError("");
 
     try {
-      await axios.post("http://127.0.0.1:8000/api/registrations/public/", {
-        event: events[0].id,
-        full_name: registrationData.full_name,
-        email: registrationData.email,
-        phone: registrationData.phone,
-      });
+      const response = await axios.post(
+        "http://127.0.0.1:8000/api/tickets/purchase/",
+        {
+          full_name: registrationData.full_name,
+          email: registrationData.email,
+          phone: registrationData.phone,
+          ticket_type: Number(selectedTicket),
+          quantity: Number(ticketQuantity),
+        },
+      );
 
       setRegistrationMessage(
-        "Registration successful! We look forward to seeing you.",
+        `Registration successful! Your purchase total is KES ${Number(
+          response.data.total_amount,
+        ).toLocaleString()}. Payment is pending.`,
       );
 
       setRegistrationData({
@@ -85,14 +144,15 @@ function PublicEvents() {
         phone: "",
       });
 
+      setTicketQuantity(1);
       setShowRegistrationForm(false);
     } catch (err) {
-      console.error("Registration error:", err);
+      console.error("Ticket purchase error:", err);
 
       setRegistrationError(
         err.response?.data
           ? JSON.stringify(err.response.data)
-          : "Registration failed. Please try again.",
+          : "Ticket purchase failed. Please try again.",
       );
     } finally {
       setSubmitting(false);
@@ -187,6 +247,74 @@ function PublicEvents() {
           {showRegistrationForm && (
             <form onSubmit={handleRegistration} className="mt-4">
               <h4 className="fw-bold mb-3">Guest Registration</h4>
+              {/* Ticket Selection */}
+              <div className="mb-3">
+                <label className="form-label fw-semibold">Select Ticket</label>
+
+                {ticketLoading ? (
+                  <p className="text-muted">Loading available tickets...</p>
+                ) : ticketError ? (
+                  <div className="alert alert-danger">{ticketError}</div>
+                ) : ticketTypes.length === 0 ? (
+                  <div className="alert alert-warning">
+                    No tickets are currently available for this event.
+                  </div>
+                ) : (
+                  <select
+                    className="form-select"
+                    value={selectedTicket}
+                    onChange={(e) => setSelectedTicket(e.target.value)}
+                    required
+                  >
+                    {ticketTypes.map((ticket) => (
+                      <option
+                        key={ticket.id}
+                        value={ticket.id}
+                        disabled={ticket.remaining_tickets <= 0}
+                      >
+                        {ticket.name} - KES {ticket.price} (
+                        {ticket.remaining_tickets} remaining)
+                      </option>
+                    ))}
+                  </select>
+                )}
+              </div>
+
+              {/* Ticket Quantity */}
+              <div className="mb-3">
+                <label className="form-label fw-semibold">
+                  Number of Tickets
+                </label>
+
+                <input
+                  type="number"
+                  className="form-control"
+                  min="1"
+                  max={
+                    ticketTypes.find(
+                      (ticket) => String(ticket.id) === selectedTicket,
+                    )?.remaining_tickets || 1
+                  }
+                  value={ticketQuantity}
+                  onChange={(e) => setTicketQuantity(Number(e.target.value))}
+                  required
+                />
+              </div>
+
+              {/* Total Amount */}
+              {selectedTicket && (
+                <div className="alert alert-success">
+                  <strong>Total Amount: </strong>
+                  KES{" "}
+                  {(
+                    Number(
+                      ticketTypes.find(
+                        (ticket) => String(ticket.id) === selectedTicket,
+                      )?.price || 0,
+                    ) * ticketQuantity
+                  ).toLocaleString()}
+                </div>
+              )}
 
               <div className="mb-3">
                 <label className="form-label">Full Name</label>
