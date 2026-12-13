@@ -32,3 +32,17 @@ class TicketTypeDetailView(generics.RetrieveUpdateDestroyAPIView):
         return TicketType.objects.filter(
             event__organizer=self.request.user
         )
+
+class PublicTicketTypeListView(generics.ListAPIView):
+    serializer_class = TicketTypeSerializer
+    permission_classes = [permissions.AllowAny]
+
+    def get_queryset(self):
+        event_id = self.kwargs['event_id']
+
+        return TicketType.objects.filter(
+            event_id=event_id,
+            event__is_public=True,
+            event__registration_open=True,
+            is_active=True
+        ).order_by('price')
