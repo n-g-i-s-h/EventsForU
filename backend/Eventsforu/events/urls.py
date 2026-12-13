@@ -1,6 +1,6 @@
 
 from django.urls import path
-from .views import EventListCreateView, EventDetailView, TaskDetailView, TaskListCreateView, EventMemberDetailView, EventMemberListCreateView
+from .views import EventListCreateView, EventDetailView, TaskDetailView, TaskListCreateView, EventMemberDetailView, EventMemberListCreateView, PublicEventListView, PublicEventDetailView
 
 urlpatterns = [
     path('', EventListCreateView.as_view(), name='event-list-create'),
@@ -11,4 +11,7 @@ urlpatterns = [
 
     path('<int:event_id>/team/', EventMemberListCreateView.as_view(), name='event-team-list-create'),
     path('team/<int:pk>/', EventMemberDetailView.as_view(), name='event-team-detail'),
+
+    path('public/', PublicEventListView.as_view(), name='public-events'),
+    path('public/<int:id>/', PublicEventDetailView.as_view(), name='public-event-detail'),
 ]

@@ -102,3 +102,24 @@ class EventMemberDetailView(generics.RetrieveDestroyAPIView):
         return EventMember.objects.filter(
             event__organizer=self.request.user
         ).select_related('user')
+
+
+class PublicEventListView(generics.ListAPIView):
+    serializer_class = EventSerializer
+    permission_classes = [permissions.AllowAny]
+
+    def get_queryset(self):
+        return Event.objects.filter(
+            is_public=True
+        ).order_by('-created_at')
+
+
+
+class PublicEventDetailView(generics.RetrieveAPIView):
+    serializer_class = EventSerializer
+    permission_classes = [permissions.AllowAny]
+    lookup_field = 'id'
+
+    def get_queryset(self):
+        return Event.objects.filter(is_public=True)
+

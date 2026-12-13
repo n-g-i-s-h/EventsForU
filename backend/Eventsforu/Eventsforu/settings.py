@@ -50,6 +50,7 @@ INSTALLED_APPS = [
     "events",
     "finance",
     "vendors",
+    "registrations",
 ]
 
 #Custom user model

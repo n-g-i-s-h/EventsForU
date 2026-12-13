@@ -21,6 +21,10 @@ class EventSerializer(serializers.ModelSerializer):
             'end_time',
             'location',
             'status',
+            'is_public',
+            'registration_open',
+            'capacity',
+            'registration_deadline',
             'created_at',
             'updated_at',
         ]

@@ -2,6 +2,8 @@
 from django.db import models
 from django.conf import settings
 
+from django.utils.text import slugify
+
 
 class Event(models.Model):
 
@@ -19,6 +21,7 @@ class Event(models.Model):
     )
 
     title = models.CharField(max_length=200)
+    slug = models.SlugField(max_length=220, unique=True, blank=True)
     description = models.TextField(blank=True)
     date = models.DateField()
     start_time = models.TimeField()
@@ -33,6 +36,38 @@ class Event(models.Model):
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+    # Public event discovery
+    is_public = models.BooleanField(default=False)
+
+    # Guest registration settings
+    registration_open = models.BooleanField(default=True)
+
+    capacity = models.PositiveIntegerField(
+        null=True,
+        blank=True
+        )
+    registration_deadline = models.DateTimeField(
+        null=True,
+        blank=True
+        )
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            base_slug = slugify(self.title)
+            slug = base_slug
+            counter = 1
+
+            while Event.objects.filter(slug=slug).exclude(pk=self.pk).exists():
+                slug = f"{base_slug}-{counter}"
+                counter += 1
+
+            self.slug = slug
+
+        super().save(*args, **kwargs)
+
+
+
 
     def __str__(self):
         return self.title

@@ -17,4 +17,7 @@ urlpatterns = [
 
     #Vendors
     path('api/vendors/', include('vendors.urls')),
+    
+    #Registrations
+    path('api/registrations/', include('registrations.urls')),
 ]
