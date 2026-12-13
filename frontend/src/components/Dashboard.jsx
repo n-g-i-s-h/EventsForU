@@ -10,6 +10,8 @@ import Team from "./Team";
 
 import Finance from "./Finance";
 
+import Vendors from "./Vendors";
+
 function Dashboard() {
   const navigate = useNavigate();
 
@@ -455,6 +457,22 @@ function Dashboard() {
             {!collapsed && "Finance"}
           </a>
 
+          {/* VENDORS */}
+          <a
+            href="#"
+            className={`nav-link sidebar-nav-link ${
+              activeMenu === "Vendors" ? "active" : ""
+            }`}
+            style={getNavStyle("Vendors")}
+            onClick={(e) => {
+              e.preventDefault();
+              setActiveMenu("Vendors");
+            }}
+          >
+            <i className="lni lni-briefcase me-2"></i>
+            {!collapsed && "Vendors"}
+          </a>
+
           {/* SETTINGS */}
           <a
             href="#"
@@ -652,6 +670,8 @@ function Dashboard() {
         {activeMenu === "Team" && <Team events={events} />}
 
         {activeMenu === "Finance" && <Finance events={events} />}
+
+        {activeMenu === "Vendors" && <Vendors events={events} />}
 
         {/* SETTINGS */}
         {activeMenu === "Settings" && (
