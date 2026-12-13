@@ -14,6 +14,8 @@ import Vendors from "./Vendors";
 
 import Registrations from "./Registrations";
 
+import TicketManagement from "./TicketManagement";
+
 function Dashboard() {
   const navigate = useNavigate();
 
@@ -491,6 +493,22 @@ function Dashboard() {
             {!collapsed && "Guest Management"}
           </a>
 
+          {/* TICKET MANAGEMENT */}
+          <a
+            href="#"
+            className={`nav-link sidebar-nav-link ${
+              activeMenu === "TicketManagement" ? "active" : ""
+            }`}
+            style={getNavStyle("TicketManagement")}
+            onClick={(e) => {
+              e.preventDefault();
+              setActiveMenu("TicketManagement");
+            }}
+          >
+            <i className="lni lni-ticket me-2"></i>
+            {!collapsed && "Ticket Management"}
+          </a>
+
           {/* SETTINGS */}
           <a
             href="#"
@@ -692,6 +710,8 @@ function Dashboard() {
         {activeMenu === "Vendors" && <Vendors events={events} />}
 
         {activeMenu === "Registrations" && <Registrations events={events} />}
+
+        {activeMenu === "TicketManagement" && (<TicketManagement events={events} />)}
 
         {/* SETTINGS */}
         {activeMenu === "Settings" && (
