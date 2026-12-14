@@ -23,4 +23,7 @@ urlpatterns = [
 
     #Tickets
     path('api/tickets/', include('tickets.urls')),
+
+    #Payments
+    path('api/payments/', include('payments.urls')),
 ]

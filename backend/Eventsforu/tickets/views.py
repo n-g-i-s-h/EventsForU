@@ -1,7 +1,7 @@
 from rest_framework import generics, permissions
 from rest_framework.exceptions import PermissionDenied
 from .models import TicketType
-from .serializers import TicketTypeSerializer
+from .serializers import TicketTypeSerializer, TicketPurchaseSerializer
 
 
 class TicketTypeListCreateView(generics.ListCreateAPIView):
@@ -46,3 +46,8 @@ class PublicTicketTypeListView(generics.ListAPIView):
             event__registration_open=True,
             is_active=True
         ).order_by('price')
+
+
+class PublicTicketPurchaseView(generics.CreateAPIView):
+    serializer_class = TicketPurchaseSerializer
+    permission_classes = [permissions.AllowAny]
