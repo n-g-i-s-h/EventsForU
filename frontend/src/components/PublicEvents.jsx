@@ -30,6 +30,9 @@ function PublicEvents() {
   const [ticketLoading, setTicketLoading] = useState(false);
   const [ticketError, setTicketError] = useState("");
 
+  const [pendingPurchase, setPendingPurchase] = useState(null);
+  const [initiatingPayment, setInitiatingPayment] = useState(false);
+
   // Fetch public events or individual event details
   useEffect(() => {
     const fetchEvents = async () => {
@@ -138,6 +141,11 @@ function PublicEvents() {
         ).toLocaleString()}. Payment is pending.`,
       );
 
+      setPendingPurchase({
+        ...response.data,
+        phone_number: registrationData.phone,
+      });
+
       setRegistrationData({
         full_name: "",
         email: "",
@@ -156,6 +164,53 @@ function PublicEvents() {
       );
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  //Mpesa Payment
+  const handleMpesaPayment = async () => {
+    if (!pendingPurchase) {
+      setRegistrationError("No pending purchase found.");
+      return;
+    }
+
+    const purchaseId =
+      pendingPurchase.id ??
+      pendingPurchase.purchase_id ??
+      pendingPurchase.ticket_purchase_id;
+
+    if (!purchaseId) {
+      setRegistrationError("Could not identify your ticket purchase.");
+      return;
+    }
+
+    setInitiatingPayment(true);
+    setRegistrationError("");
+    setRegistrationMessage("");
+
+    try {
+      const response = await axios.post(
+        "http://127.0.0.1:8000/api/payments/mpesa/stk-push/",
+        {
+          purchase_id: purchaseId,
+          phone_number: pendingPurchase.phone_number,
+        },
+      );
+
+      setRegistrationMessage(
+        response.data.customer_message ||
+          "M-Pesa payment request sent. Check your phone.",
+      );
+    } catch (err) {
+      console.error("M-Pesa payment error:", err);
+
+      setRegistrationError(
+        err.response?.data
+          ? JSON.stringify(err.response.data)
+          : "Could not initiate M-Pesa payment. Please try again.",
+      );
+    } finally {
+      setInitiatingPayment(false);
     }
   };
 
@@ -242,6 +297,17 @@ function PublicEvents() {
             <div className="alert alert-success mt-3">
               {registrationMessage}
             </div>
+          )}
+
+          {pendingPurchase && (
+            <button
+              type="button"
+              className="btn btn-success mt-3"
+              onClick={handleMpesaPayment}
+              disabled={initiatingPayment}
+            >
+              {initiatingPayment ? "Sending Request..." : "Pay Now with M-Pesa"}
+            </button>
           )}
 
           {showRegistrationForm && (

@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
@@ -5,19 +6,26 @@ import axios from "axios";
 import Events from "./Events";
 import CreateEvent from "./CreateEvent";
 import Tasks from "./Tasks";
-
 import Team from "./Team";
-
 import Finance from "./Finance";
-
 import Vendors from "./Vendors";
-
 import Registrations from "./Registrations";
-
 import TicketManagement from "./TicketManagement";
 
 function Dashboard() {
   const navigate = useNavigate();
+
+  // Colour palette
+  const colors = {
+    green: "#254D32",
+    beige: "#E8DDCA",
+    brown: "#806548",
+    cream: "#F8F6F0",
+    charcoal: "#3D3933",
+    white: "#FFFFFF",
+    border: "#D9CDBA",
+    muted: "#81796E",
+  };
 
   // State
   const [user, setUser] = useState(null);
@@ -303,8 +311,9 @@ function Dashboard() {
 
   // Sidebar navigation styles
   const getNavStyle = (menu) => ({
-    color: activeMenu === menu ? "#FFFFFF" : "#514638",
-    backgroundColor: activeMenu === menu ? "#A67C52" : "transparent",
+    color: activeMenu === menu ? colors.white : colors.charcoal,
+    backgroundColor:
+      activeMenu === menu ? colors.green : "transparent",
     textDecoration: "none",
     borderRadius: "8px",
     padding: "10px 12px",
@@ -313,28 +322,57 @@ function Dashboard() {
     alignItems: "center",
   });
 
+  // Reusable summary card styles
+  const summaryCardStyle = {
+    backgroundColor: colors.white,
+    border: `1px solid ${colors.border}`,
+    borderRadius: "12px",
+    boxShadow: "0 3px 12px rgba(61, 57, 51, 0.05)",
+  };
+
   // Loading state
   if (loading) {
-    return <div className="text-center py-5">Loading your dashboard...</div>;
+    return (
+      <div
+        className="text-center py-5 min-vh-100"
+        style={{ backgroundColor: colors.cream, color: colors.green }}
+      >
+        <div
+          className="spinner-border mb-3"
+          role="status"
+          style={{ color: colors.green }}
+        ></div>
+        <p>Loading your dashboard...</p>
+      </div>
+    );
   }
 
   // Error state
   if (error) {
     return (
-      <div className="container py-5">
+      <div
+        className="container-fluid py-5 min-vh-100"
+        style={{ backgroundColor: colors.cream }}
+      >
         <div className="alert alert-danger">{error}</div>
       </div>
     );
   }
 
   return (
-    <div className="d-flex min-vh-100 bg-light">
+    <div
+      className="d-flex min-vh-100"
+      style={{
+        backgroundColor: colors.cream,
+        color: colors.charcoal,
+      }}
+    >
       {/* LEFT SIDEBAR */}
       <aside
         className="p-3 d-flex flex-column"
         style={{
-          backgroundColor: "#F3EBDD",
-          color: "#514638",
+          backgroundColor: colors.beige,
+          color: colors.charcoal,
           width: collapsed ? "80px" : "260px",
           minHeight: "100vh",
           transition: "width 0.3s ease",
@@ -344,16 +382,17 @@ function Dashboard() {
         {/* LOGO AND COLLAPSE BUTTON */}
         <div className="d-flex justify-content-between align-items-center mb-5">
           {!collapsed && (
-            <h4 className="fw-bold mb-0">
-              Events<span style={{ color: "#A67C52" }}>ForU</span>
+            <h4 className="fw-bold mb-0" style={{ color: colors.green }}>
+              Events<span style={{ color: colors.brown }}>ForU</span>
             </h4>
           )}
 
           <button
             className="btn btn-sm"
             style={{
-              color: "#514638",
-              border: "1px solid #C8B99F",
+              color: colors.green,
+              border: `1px solid ${colors.brown}`,
+              backgroundColor: "transparent",
             }}
             onClick={() => setCollapsed(!collapsed)}
             aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
@@ -529,11 +568,13 @@ function Dashboard() {
         {/* MY ACCOUNT SECTION */}
         <div
           className="mt-auto pt-3"
-          style={{ borderTop: "1px solid #D8CBB5" }}
+          style={{ borderTop: `1px solid ${colors.border}` }}
         >
           {!collapsed && (
             <>
-              <h6 className="fw-bold mb-3">My Account</h6>
+              <h6 className="fw-bold mb-3" style={{ color: colors.green }}>
+                My Account
+              </h6>
 
               <div className="mb-2">
                 <strong>{user?.username}</strong>
@@ -542,7 +583,7 @@ function Dashboard() {
               <p
                 className="small mb-3"
                 style={{
-                  color: "#8A7965",
+                  color: colors.muted,
                   wordBreak: "break-word",
                 }}
               >
@@ -556,6 +597,7 @@ function Dashboard() {
             style={{
               color: "#8B4545",
               border: "1px solid #C98D8D",
+              backgroundColor: "transparent",
             }}
             onClick={handleLogout}
           >
@@ -565,15 +607,18 @@ function Dashboard() {
       </aside>
 
       {/* MAIN DASHBOARD CONTENT */}
-      <main className="flex-grow-1 p-4">
+      <main
+        className="flex-grow-1 p-4"
+        style={{ backgroundColor: colors.cream }}
+      >
         {/* DASHBOARD OVERVIEW */}
         {activeMenu === "Dashboard" && (
           <>
-            <h2 className="fw-bold mb-2">
+            <h2 className="fw-bold mb-2" style={{ color: colors.green }}>
               Welcome, {user?.first_name || user?.username || "User"}!
             </h2>
 
-            <p className="text-secondary mb-4">
+            <p className="mb-4" style={{ color: colors.muted }}>
               Welcome to your EventsForU workspace. Let's get your events
               organised.
             </p>
@@ -581,38 +626,70 @@ function Dashboard() {
             {/* SUMMARY CARDS */}
             <div className="row g-4 mb-5">
               <div className="col-md-4">
-                <div className="card border-0 shadow-sm p-4 h-100">
-                  <h6 className="text-secondary">My Events</h6>
-                  <h2 className="fw-bold">{events.length}</h2>
-                  <p className="mb-0 text-secondary">Total events created</p>
+                <div
+                  className="card p-4 h-100"
+                  style={summaryCardStyle}
+                >
+                  <h6 className="mb-2" style={{ color: colors.brown }}>
+                    My Events
+                  </h6>
+                  <h2 className="fw-bold" style={{ color: colors.green }}>
+                    {events.length}
+                  </h2>
+                  <p className="mb-0" style={{ color: colors.muted }}>
+                    Total events created
+                  </p>
                 </div>
               </div>
 
               <div className="col-md-4">
-                <div className="card border-0 shadow-sm p-4 h-100">
-                  <h6 className="text-secondary">My Tasks</h6>
-                  <h2 className="fw-bold">{totalTasks}</h2>
-                  <p className="mb-0 text-secondary">
+                <div
+                  className="card p-4 h-100"
+                  style={summaryCardStyle}
+                >
+                  <h6 className="mb-2" style={{ color: colors.brown }}>
+                    My Tasks
+                  </h6>
+                  <h2 className="fw-bold" style={{ color: colors.green }}>
+                    {totalTasks}
+                  </h2>
+                  <p className="mb-0" style={{ color: colors.muted }}>
                     Tasks across your events
                   </p>
                 </div>
               </div>
 
               <div className="col-md-4">
-                <div className="card border-0 shadow-sm p-4 h-100">
-                  <h6 className="text-secondary">Upcoming Events</h6>
-                  <h2 className="fw-bold">{upcomingEvents.length}</h2>
-                  <p className="mb-0 text-secondary">Events coming up</p>
+                <div
+                  className="card p-4 h-100"
+                  style={summaryCardStyle}
+                >
+                  <h6 className="mb-2" style={{ color: colors.brown }}>
+                    Upcoming Events
+                  </h6>
+                  <h2 className="fw-bold" style={{ color: colors.green }}>
+                    {upcomingEvents.length}
+                  </h2>
+                  <p className="mb-0" style={{ color: colors.muted }}>
+                    Events coming up
+                  </p>
                 </div>
               </div>
             </div>
 
             {/* RECENT EVENTS */}
             <div className="d-flex justify-content-between align-items-center mb-3">
-              <h4 className="fw-bold mb-0">Recent Events</h4>
+              <h4 className="fw-bold mb-0" style={{ color: colors.green }}>
+                Recent Events
+              </h4>
 
               <button
-                className="btn btn-outline-secondary btn-sm"
+                className="btn btn-sm"
+                style={{
+                  color: colors.green,
+                  border: `1px solid ${colors.green}`,
+                  backgroundColor: "transparent",
+                }}
                 onClick={() => setActiveMenu("My Events")}
               >
                 View All
@@ -631,7 +708,9 @@ function Dashboard() {
         {/* MY EVENTS */}
         {activeMenu === "My Events" && (
           <>
-            <h2 className="fw-bold mb-4">My Events</h2>
+            <h2 className="fw-bold mb-4" style={{ color: colors.green }}>
+              My Events
+            </h2>
 
             <Events
               events={events}
@@ -657,27 +736,45 @@ function Dashboard() {
         {/* TASKS */}
         {activeMenu === "Tasks" && (
           <div>
-            <h2 className="fw-bold mb-3">My Tasks</h2>
+            <h2 className="fw-bold mb-3" style={{ color: colors.green }}>
+              My Tasks
+            </h2>
 
-            <p className="text-secondary mb-4">
+            <p className="mb-4" style={{ color: colors.muted }}>
               Organise and track the tasks for your events.
             </p>
 
             {events.length === 0 ? (
-              <div className="alert alert-info">
+              <div
+                className="alert"
+                style={{
+                  backgroundColor: colors.beige,
+                  color: colors.charcoal,
+                  border: `1px solid ${colors.border}`,
+                }}
+              >
                 You need to create an event before adding tasks.
               </div>
             ) : (
               <>
                 {/* EVENT SELECTOR */}
                 <div className="mb-4">
-                  <label htmlFor="taskEvent" className="form-label fw-semibold">
+                  <label
+                    htmlFor="taskEvent"
+                    className="form-label fw-semibold"
+                    style={{ color: colors.green }}
+                  >
                     Select Event
                   </label>
 
                   <select
                     id="taskEvent"
                     className="form-select"
+                    style={{
+                      borderColor: colors.border,
+                      backgroundColor: colors.white,
+                      color: colors.charcoal,
+                    }}
                     value={selectedTaskEvent}
                     onChange={(e) => setSelectedTaskEvent(e.target.value)}
                   >
@@ -705,20 +802,30 @@ function Dashboard() {
         {/* TEAM */}
         {activeMenu === "Team" && <Team events={events} />}
 
+        {/* FINANCE */}
         {activeMenu === "Finance" && <Finance events={events} />}
 
+        {/* VENDORS */}
         {activeMenu === "Vendors" && <Vendors events={events} />}
 
-        {activeMenu === "Registrations" && <Registrations events={events} />}
+        {/* GUEST MANAGEMENT */}
+        {activeMenu === "Registrations" && (
+          <Registrations events={events} />
+        )}
 
-        {activeMenu === "TicketManagement" && (<TicketManagement events={events} />)}
+        {/* TICKET MANAGEMENT */}
+        {activeMenu === "TicketManagement" && (
+          <TicketManagement events={events} />
+        )}
 
         {/* SETTINGS */}
         {activeMenu === "Settings" && (
           <div>
-            <h2 className="fw-bold mb-3">Settings</h2>
+            <h2 className="fw-bold mb-3" style={{ color: colors.green }}>
+              Settings
+            </h2>
 
-            <p className="text-secondary">
+            <p style={{ color: colors.muted }}>
               Manage your account and application preferences here.
             </p>
           </div>

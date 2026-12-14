@@ -1,26 +1,25 @@
-
 function Features() {
   const features = [
     {
-      icon: '📅',
+      image: '/images/image.png',
       title: 'Event Management',
       description:
         'Create, organise and manage all your events in one place.',
     },
     {
-      icon: '🤝',
+      image: '/images/team-colaboration.png',
       title: 'Team Collaboration',
       description:
         'Bring organisers and team members together to work towards successful events.',
     },
     {
-      icon: '📋',
+      image: '/images/task-management.png',
       title: 'Task Management',
       description:
         'Assign responsibilities, delegate tasks and track progress.',
     },
     {
-      icon: '💰',
+      image: '/images/budget-tracking.png',
       title: 'Budget Tracking',
       description:
         'Keep track of event expenses and planned budgets.',
@@ -28,7 +27,7 @@ function Features() {
   ];
 
   return (
-    <section className="py-5" id="features">
+    <section className="py-5 bg-light" id="features">
       <div className="container py-4">
 
         {/* Section Heading */}
@@ -45,19 +44,25 @@ function Features() {
         {/* Feature Cards */}
         <div className="row g-4">
           {features.map((feature, index) => (
-            <div className="col-md-6 col-lg-3" key={index}>
-              <div className="feature-card h-100">
-                <div className="feature-icon">
-                  {feature.icon}
+            <div className="col-12 col-md-6 col-lg-3" key={index}>
+              <div className="card h-100 border-0 shadow-sm text-center">
+                <div className="ratio ratio-4x3 bg-white rounded-top">
+                  <img
+                    src={feature.image}
+                    alt={feature.title}
+                    className="object-fit-contain p-3"
+                  />
                 </div>
 
-                <h5 className="fw-bold">
-                  {feature.title}
-                </h5>
+                <div className="card-body p-4">
+                  <h5 className="card-title fw-bold">
+                    {feature.title}
+                  </h5>
 
-                <p className="text-secondary mb-0">
-                  {feature.description}
-                </p>
+                  <p className="card-text text-secondary mb-0">
+                    {feature.description}
+                  </p>
+                </div>
               </div>
             </div>
           ))}
