@@ -1,6 +1,6 @@
 
 .brand-highlight {
-  color: #198754;
+  color: #806548;
 }
 
 .hero-section {
@@ -24,7 +24,7 @@
 }
 
 .overview-box h3 {
-  color: #198754;
+  color: #806548;
 }
 
 .activity-item {
@@ -43,7 +43,7 @@
 .feature-card {
   background: #ffffff;
   padding: 28px;
-  border: 1px solid #eeeeee;
+  border: 1px solid #E8DDCA;
   border-radius: 14px;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
@@ -56,6 +56,7 @@
 .feature-icon {
   font-size: 35px;
   margin-bottom: 18px;
+  color: #A88B67;
 }
 
 .about-section {
@@ -68,5 +69,5 @@
 
 .footer {
   background: #ffffff;
-  border-top: 1px solid #eeeeee;
+  border-top: 1px solid #E8DDCA;
 }
