@@ -1,136 +1,54 @@
-# EventsForU – Plan Smarter Together
+# EventsForU – Event Management Platform
 
-EventsForU is a collaborative event management platform designed to simplify how individuals, organisations and event planners organise, coordinate and manage events.
+## Overview
 
-The platform brings essential event management activities together in one place, allowing organisers to manage events, coordinate teams, assign tasks, monitor budgets, manage vendors, register guests and handle ticket purchases.
+EventsForU is a web-based event management platform designed to simplify the planning, organisation, and coordination of events. It provides a centralised system where users can create and manage events, organise tasks, coordinate teams, manage vendors, register guests, and handle ticket sales.
 
-## Project Overview
+The platform also supports public event discovery and ticket purchases. It integrates with the Safaricom Daraja API to initiate M-Pesa STK Push payment requests, making it easier for users to pay for tickets using mobile money.
 
-Organising an event often involves managing multiple activities across different platforms. EventsForU aims to simplify this process by providing a centralised platform for planning, coordination and event management.
+EventsForU aims to make event management more organised, efficient, and accessible by bringing essential event-planning activities together in one platform.
 
-The platform supports event organisers throughout the event lifecycle, from initial planning to guest registration and ticket management.
-
-## Key Features
-
-### 1. User Authentication
-
-- User registration and login.
-- JWT-based authentication.
-- Protected dashboard access.
-- User profile management.
-
-### 2. Event Management
-
-- Create, view, update and delete events.
-- Manage event descriptions, dates, times and locations.
-- Control event visibility.
-- Open or close public registration.
-- Set registration deadlines and event capacity.
-
-### 3. Task Management
-
-- Create and assign event tasks.
-- Update task progress.
-- Organise tasks into To Do, In Progress and Completed categories.
-- Track task completion.
-
-### 4. Team Management
-
-- Add team members to events.
-- Manage event team membership.
-- Support collaborative event planning through organiser and member roles.
-
-### 5. Financial Management
-
-- Create event budgets.
-- Record and manage expenses.
-- Categorise event expenditure.
-- Monitor planned budgets and remaining balances.
-
-### 6. Vendor Management
-
-- Register and manage event vendors.
-- Store vendor contact and business information.
-- Manage vendor booking records.
-
-### 7. Guest Management and Registration
-
-- Discover publicly available events.
-- View individual event details.
-- Register for public events.
-- Collect guest names, email addresses and phone numbers.
-- Allow organisers to view registered guests.
-- Track registration and payment statuses.
-
-### 8. Ticket Management and Purchasing
-
-- Create different ticket types for events.
-- Set ticket prices and available quantities.
-- Display available tickets on public event pages.
-- Allow guests to select ticket types and quantities.
-- Calculate ticket purchase totals.
-- Track ticket purchases and payment status.
-- Validate ticket availability before confirming a purchase.
-
-**Note:** Ticket purchases currently support pending payment records. M-Pesa payment processing is planned as the next development phase.
-
-## Technology Stack
-
-| Component                   | Technology                  |
-| --------------------------- | --------------------------- |
-| Frontend                    | React.js                    |
-| Build Tool                  | Vite                        |
-| Styling                     | Bootstrap 5, CSS            |
-| HTTP Requests               | Axios                       |
-| Routing                     | React Router                |
-| Backend                     | Python, Django              |
-| API Development             | Django REST Framework       |
-| Authentication              | JWT (JSON Web Tokens)       |
-| Database                    | SQLite                      |
-| Version Control             | Git and GitHub              |
-| Planned Payment Integration | Safaricom M-Pesa Daraja API |
-
-## System Architecture
-
-EventsForU follows a frontend-backend architecture.
+## Technologies Used
 
 ### Frontend
-
-The React application provides the user interface through which organisers and guests interact with the platform.
-
-It communicates with the backend through HTTP requests using Axios.
+- React
+- Vite
+- JavaScript
+- Bootstrap 5
+- Axios
+- React Router
 
 ### Backend
+- Python
+- Django
+- Django REST Framework
+- Simple JWT Authentication
+- SQLite (local development)
 
-The Django REST Framework backend handles:
+### Payment Integration
+- Safaricom Daraja API
+- M-Pesa STK Push
+- ngrok for exposing the local backend to external callback requests
 
-- User authentication and authorisation.
-- Event creation and management.
-- Task and team coordination.
-- Budget and expense management.
-- Vendor records.
-- Guest registrations.
-- Ticket types and purchases.
+## Main Features
 
-### Database
-
-SQLite is currently used to store application data, including users, events, tasks, team memberships, financial records, vendors, registrations and ticket purchases.
+- **User Authentication:** User registration, login, and JWT-based authentication.
+- **Event Management:** Create, view, update, and manage events.
+- **Task Management:** Create and track tasks associated with events.
+- **Team Management:** Coordinate people involved in organising events.
+- **Finance Management:** Manage event budgets and expenses.
+- **Vendor Management:** Manage vendors and vendor bookings.
+- **Guest Management:** Register and manage event attendees.
+- **Public Event Discovery:** Allow visitors to browse publicly available events.
+- **Ticket Management:** Create ticket types and manage ticket purchases.
+- **M-Pesa Integration:** Initiate M-Pesa STK Push requests through the Daraja Sandbox API.
 
 ## Project Structure
 
-The project is organised into separate frontend and backend applications.
+The project is organised into separate frontend and backend directories.
 
 ```text
 EventsForU/
-│
-├── frontend/
-│   ├── public/
-│   ├── src/
-│   │   ├── components/
-│   │   ├── App.jsx
-│   │   └── ...
-│   ├── package.json
-│   └── ...
 │
 ├── backend/
 │   ├── Eventsforu/
@@ -140,72 +58,47 @@ EventsForU/
 │   │   ├── vendors/
 │   │   ├── registrations/
 │   │   ├── tickets/
-│   │   ├── Eventsforu/
-│   │   └── manage.py
+│   │   ├── payments/
+│   │   ├── manage.py
+│   │   └── ...
 │   │
 │   └── eventsforu_env/
 │
-├── README.md
-└── .gitignore
+├── frontend/
+│   ├── public/
+│   ├── src/
+│   ├── package.json
+│   └── ...
+│
+└── README.md
 ```
-
-*The structure above illustrates the main project organisation. Additional files and configuration folders may be present.*
 
 ## Getting Started
 
-Follow these instructions to run EventsForU locally.
+Follow the instructions below to run EventsForU on your local machine.
 
 ### Prerequisites
 
-Ensure you have installed:
+Ensure that you have installed:
 
-- Python 3.10 or later
+- Python 3
 - Node.js and npm
 - Git
+- ngrok
+- A Safaricom Daraja developer account for M-Pesa Sandbox testing
 
-### 1. Clone the Repository
+### 1. Run the Django Backend
+
+Open a terminal and navigate to the Django project directory:
 
 ```bash
-git clone https://github.com/YOUR-USERNAME/EventsForU.git
+cd ~/Documents/eMobilis\ Programme/EventsForU/backend/Eventsforu
 ```
 
-Navigate into the project:
+Activate the Python virtual environment:
 
 ```bash
-cd EventsForU
-```
-
-### 2. Set Up the Backend
-
-Navigate to the Django project:
-
-```bash
-cd backend/Eventsforu
-```
-
-Create and activate a virtual environment if you do not already have one:
-
-```bash
-python3 -m venv ../../eventsforu_env
-source ../../eventsforu_env/bin/activate
-```
-
-Install the backend dependencies:
-
-```bash
-pip install django djangorestframework djangorestframework-simplejwt django-cors-headers
-```
-
-Apply database migrations:
-
-```bash
-python manage.py migrate
-```
-
-Create an administrator account:
-
-```bash
-python manage.py createsuperuser
+source ../eventsforu_env/bin/activate
 ```
 
 Start the Django development server:
@@ -214,27 +107,29 @@ Start the Django development server:
 python manage.py runserver
 ```
 
-The backend API will be available at:
+The backend will be available at:
 
 ```text
 http://127.0.0.1:8000/
 ```
 
-### 3. Set Up the Frontend
+Keep this terminal running.
 
-Open another terminal and navigate to the frontend:
+### 2. Run the React Frontend
+
+Open a second terminal and navigate to the frontend directory:
 
 ```bash
-cd EventsForU/frontend
+cd ~/Documents/eMobilis\ Programme/EventsForU/frontend
 ```
 
-Install dependencies:
+Install the frontend dependencies (required for the initial setup):
 
 ```bash
 npm install
 ```
 
-Start the React development server:
+Start the Vite development server:
 
 ```bash
 npm run dev
@@ -246,94 +141,101 @@ The frontend will normally be available at:
 http://localhost:5173/
 ```
 
-## API Endpoints
+Keep this terminal running as well.
 
-The backend exposes REST API endpoints for the different application modules.
+### 3. Run the ngrok Tunnel
 
-| Module               | Endpoint                                | Method             |
-| -------------------- | --------------------------------------- | ------------------ |
-| Registration         | `/api/accounts/register/`               | POST               |
-| Login                | `/api/accounts/login/`                  | POST               |
-| Token Refresh        | `/api/accounts/token/refresh/`          | POST               |
-| User Profile         | `/api/accounts/profile/`                | GET                |
-| Events               | `/api/events/`                          | GET, POST          |
-| Event Details        | `/api/events/<id>/`                     | GET, PATCH, DELETE |
-| Public Events        | `/api/events/public/`                   | GET                |
-| Public Event Details | `/api/events/public/<id>/`              | GET                |
-| Event Tasks          | `/api/events/<event_id>/tasks/`         | GET, POST          |
-| Team Members         | `/api/events/<event_id>/team/`          | GET, POST          |
-| Budgets              | `/api/finance/budgets/`                 | GET, POST          |
-| Expenses             | `/api/finance/expenses/`                | GET, POST          |
-| Vendors              | `/api/vendors/`                         | GET, POST          |
-| Vendor Bookings      | `/api/vendors/bookings/`                | GET, POST          |
-| Public Registration  | `/api/registrations/public/`            | POST               |
-| Guest Management     | `/api/registrations/events/<event_id>/` | GET                |
-| Public Ticket Types  | `/api/tickets/public/<event_id>/`       | GET                |
-| Ticket Purchases     | `/api/tickets/purchase/`                | POST               |
+Open a third terminal.
 
-Additional detail and update endpoints are available for supported modules.
+Start ngrok using the configured domain:
 
-## Payment Integration – Upcoming
+```bash
+ngrok http --domain=revert-degraded-blinker.ngrok-free.dev 8000
+```
 
-The next planned development phase is integrating Safaricom's M-Pesa Daraja API.
+This exposes the local Django backend to external requests, allowing Safaricom's Daraja Sandbox to reach the M-Pesa callback endpoint during testing.
 
-The intended payment workflow is:
+The ngrok public URL is:
 
-1. A guest selects an event ticket.
-2. The guest enters their registration details.
-3. The system calculates the ticket purchase amount.
-4. The guest initiates an M-Pesa STK Push payment.
-5. Safaricom processes the payment.
-6. A payment callback updates the purchase and registration payment status.
+```text
+https://revert-degraded-blinker.ngrok-free.dev
+```
 
-The integration will initially use Safaricom's sandbox environment.
+### 4. M-Pesa Callback URL
 
-## Security Considerations
+The configured M-Pesa callback endpoint is:
 
-- Authentication is handled using JWT.
-- Protected endpoints require appropriate authentication.
-- Organisers access their own event-related records.
-- Public event discovery and registration use dedicated public endpoints.
-- Payment credentials and other sensitive configuration values should be stored outside source control.
-- Production deployment should use secure HTTPS connections and production-ready database configuration.
+```text
+https://revert-degraded-blinker.ngrok-free.dev/api/payments/mpesa/callback/
+```
 
-## Current Development Status
+Ensure that:
+- The Django backend is running.
+- The ngrok tunnel is active.
+- The callback URL configured in the backend environment variables matches the active ngrok URL.
+- The Daraja API credentials are correctly configured.
 
-| Feature                       | Status      |
-| ----------------------------- | ----------- |
-| User Authentication           | Implemented |
-| Event Management              | Implemented |
-| Task Management               | Implemented |
-| Team Management               | Implemented |
-| Budget and Expense Management | Implemented |
-| Vendor Management             | Implemented |
-| Public Event Discovery        | Implemented |
-| Guest Registration            | Implemented |
-| Guest Management              | Implemented |
-| Ticket Management             | Implemented |
-| Ticket Purchasing             | Implemented |
-| M-Pesa Daraja Integration     | Upcoming    |
-| Production Deployment         | Upcoming    |
+**Note:** The integration has been tested using the Daraja Sandbox environment. Production payments require production credentials and the appropriate Safaricom configuration.
+
+## Running the Application
+
+To use EventsForU locally, all three services should be running:
+
+| Service | Address |
+|---|---|
+| React Frontend | http://localhost:5173/ |
+| Django Backend | http://127.0.0.1:8000/ |
+| ngrok Tunnel | https://revert-degraded-blinker.ngrok-free.dev |
+
+You can then open the frontend in your browser and interact with the application.
+
+## Environment Variables and Security
+
+The backend uses environment variables for configuration, including sensitive information such as:
+
+- Django secret key
+- M-Pesa consumer key
+- M-Pesa consumer secret
+- M-Pesa shortcode
+- M-Pesa passkey
+- M-Pesa callback URL
+- M-Pesa environment configuration
+
+These values should be stored in a `.env` file and must not be committed to GitHub.
+
+Ensure that `.env` is included in `.gitignore`.
+
+Never publish API credentials, passwords, secret keys, or other sensitive configuration information in this repository.
+
+## Database
+
+SQLite is used for local development.
+
+Django migrations are used to manage changes to the database models.
+
+To apply migrations, navigate to the backend project directory, activate the virtual environment, and run:
+
+```bash
+python manage.py migrate
+```
 
 ## Future Improvements
 
-- M-Pesa Daraja payment integration.
-- Automated email and SMS notifications.
-- Digital ticket generation and verification.
-- Enhanced event analytics and reporting.
-- Improved team invitation and collaboration workflows.
-- AI-assisted event planning and recommendations.
-- Production deployment and scalability improvements.
+Potential improvements include:
 
-## Project Vision
-
-EventsForU aims to make event planning more accessible, organised and collaborative by bringing event management activities into one platform.
-
-**Plan Smarter Together.**
-
----
+- Production deployment and hosting.
+- PostgreSQL database integration.
+- Production M-Pesa payment configuration.
+- Improved reporting and financial analytics.
+- Additional notification functionality.
+- Enhanced user experience and mobile responsiveness.
 
 ## Author
 
-Isaac Mutiga
+**Isaac Mutiga**
 
+EventsForU – Event Management Platform
+
+---
+
+*Developed as a web application project to demonstrate the practical application of frontend development, backend development, database management, API integration, and mobile payment technology.*
