@@ -98,7 +98,7 @@ cd ~/Documents/eMobilis\ Programme/EventsForU/backend/Eventsforu
 Activate the Python virtual environment:
 
 ```bash
-source ../eventsforu_env/bin/activate
+source eventsforu_env/bin/activate
 ```
 
 Start the Django development server:
