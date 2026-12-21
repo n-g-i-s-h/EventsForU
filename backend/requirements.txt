@@ -13,3 +13,5 @@ gunicorn
 whitenoise
 dj-database-url
 psycopg[binary]
+
+requests
