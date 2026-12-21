@@ -31,3 +31,6 @@ Thumbs.db
 # IDE settings
 .vscode/
 .idea/
+
+# Django collected static files
+staticfiles/
