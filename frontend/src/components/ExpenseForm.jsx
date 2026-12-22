@@ -1,6 +1,6 @@
 
 import { useState } from "react";
-import axios from "axios";
+import api from "../api";
 
 function ExpenseForm({
   budgets = [],
@@ -67,8 +67,8 @@ function ExpenseForm({
       let response;
 
       if (editingExpense) {
-        response = await axios.patch(
-          `http://127.0.0.1:8000/api/finance/expenses/${editingExpense.id}/`,
+        response = await api.patch(
+          `/api/finance/expenses/${editingExpense.id}/`,
           expenseData,
           {
             headers: {
@@ -79,8 +79,8 @@ function ExpenseForm({
 
         await onExpenseUpdated(response.data);
       } else {
-        response = await axios.post(
-          "http://127.0.0.1:8000/api/finance/expenses/",
+        response = await api.post(
+          "/api/finance/expenses/",
           expenseData,
           {
             headers: {
@@ -118,8 +118,8 @@ function ExpenseForm({
     try {
       setError("");
 
-      await axios.delete(
-        `http://127.0.0.1:8000/api/finance/expenses/${expenseId}/`,
+      await api.delete(
+        `/api/finance/expenses/${expenseId}/`,
         {
           headers: {
             Authorization: `Bearer ${token}`,

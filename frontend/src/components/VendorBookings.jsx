@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from "react";
-import axios from "axios";
+import api from "../api";
 
 function VendorBookings({ events = [], vendors = [] }) {
   const [bookings, setBookings] = useState([]);
@@ -16,8 +16,8 @@ useEffect(() => {
       setLoading(true);
       setError("");
 
-      const response = await axios.get(
-        "http://127.0.0.1:8000/api/vendors/bookings/",
+      const response = await api.get(
+        "/api/vendors/bookings/",
         {
           headers: {
             Authorization: `Bearer ${token}`,

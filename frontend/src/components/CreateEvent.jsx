@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
+import api from "../api";
 
 function CreateEvent({
   onEventCreated,
@@ -78,8 +78,8 @@ function CreateEvent({
 
       if (editingEvent) {
         // Update existing event
-        response = await axios.patch(
-          `http://127.0.0.1:8000/api/events/${editingEvent.id}/`,
+        response = await api.patch(
+          `/api/events/${editingEvent.id}/`,
           formData,
           config,
         );
@@ -87,8 +87,8 @@ function CreateEvent({
         onEventUpdated(response.data);
       } else {
         // Create new event
-        response = await axios.post(
-          "http://127.0.0.1:8000/api/events/",
+        response = await api.post(
+          "/api/events/",
           formData,
           config,
         );

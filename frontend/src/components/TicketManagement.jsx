@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from "react";
-import axios from "axios";
+import api from "../api";
 
 function TicketManagement({ events = [] }) {
   const [tickets, setTickets] = useState([]);
@@ -21,8 +21,8 @@ function TicketManagement({ events = [] }) {
     try {
       const token = localStorage.getItem("access_token");
 
-      const response = await axios.get(
-        "http://127.0.0.1:8000/api/tickets/",
+      const response = await api.get(
+        "/api/tickets/",
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -71,8 +71,8 @@ function TicketManagement({ events = [] }) {
     try {
       const token = localStorage.getItem("access_token");
 
-      await axios.post(
-        "http://127.0.0.1:8000/api/tickets/",
+      await api.post(
+        "/api/tickets/",
         {
           ...formData,
           event: selectedEvent,

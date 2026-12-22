@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from "react";
-import axios from "axios";
+import api from "../api";
 
 function Registrations({ events = [] }) {
   const [selectedEvent, setSelectedEvent] = useState("");
@@ -21,8 +21,8 @@ function Registrations({ events = [] }) {
       try {
         const token = localStorage.getItem("access_token");
 
-        const response = await axios.get(
-          `http://127.0.0.1:8000/api/registrations/events/${selectedEvent}/`,
+        const response = await api.get(
+          `/api/registrations/events/${selectedEvent}/`,
           {
             headers: {
               Authorization: `Bearer ${token}`,

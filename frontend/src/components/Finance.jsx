@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
+import api from "../api";
 import ExpenseForm from "./ExpenseForm";
 
 function Finance({ events = [] }) {
@@ -24,8 +24,8 @@ function Finance({ events = [] }) {
   useEffect(() => {
     const fetchBudgets = async () => {
       try {
-        const response = await axios.get(
-          "http://127.0.0.1:8000/api/finance/budgets/",
+        const response = await api.get(
+          "/api/finance/budgets/",
           {
             headers: {
               Authorization: `Bearer ${token}`,
@@ -50,8 +50,8 @@ function Finance({ events = [] }) {
   useEffect(() => {
     const fetchExpenses = async () => {
       try {
-        const response = await axios.get(
-          "http://127.0.0.1:8000/api/finance/expenses/",
+        const response = await api.get(
+          "/api/finance/expenses/",
           {
             headers: {
               Authorization: `Bearer ${token}`,
@@ -92,8 +92,8 @@ function Finance({ events = [] }) {
     try {
       setSaving(true);
 
-      const response = await axios.post(
-        "http://127.0.0.1:8000/api/finance/budgets/",
+      const response = await api.post(
+        "/api/finance/budgets/",
         {
           event: Number(selectedEvent),
           planned_amount: plannedAmount,
@@ -130,8 +130,8 @@ function Finance({ events = [] }) {
     setExpenses((previousExpenses) => [newExpense, ...previousExpenses]);
 
     try {
-      const response = await axios.get(
-        "http://127.0.0.1:8000/api/finance/budgets/",
+      const response = await api.get(
+        "/api/finance/budgets/",
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -168,8 +168,8 @@ function Finance({ events = [] }) {
   // Refresh budget calculations
   const refreshBudgets = async () => {
     try {
-      const response = await axios.get(
-        "http://127.0.0.1:8000/api/finance/budgets/",
+      const response = await api.get(
+        "/api/finance/budgets/",
         {
           headers: {
             Authorization: `Bearer ${token}`,

@@ -1,7 +1,7 @@
 
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import api from "../api";
 
 function Register() {
   const navigate = useNavigate();
@@ -31,8 +31,8 @@ function Register() {
     setLoading(true);
 
     try {
-      await axios.post(
-        'http://127.0.0.1:8000/api/accounts/register/',
+      await api.post(
+        '/api/accounts/register/',
         formData
       );
 

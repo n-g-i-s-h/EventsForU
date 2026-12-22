@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
+import api from "../api";
 
 function Team({ events = [] }) {
   const [selectedEventId, setSelectedEventId] = useState("");
@@ -34,8 +34,8 @@ function Team({ events = [] }) {
       setError("");
 
       try {
-        const response = await axios.get(
-          `http://127.0.0.1:8000/api/events/${selectedEventId}/team/`,
+        const response = await api.get(
+          `/api/events/${selectedEventId}/team/`,
           {
             headers: {
               Authorization: `Bearer ${token}`,
@@ -63,8 +63,8 @@ function Team({ events = [] }) {
     setSuccess("");
 
     try {
-      const response = await axios.post(
-        `http://127.0.0.1:8000/api/events/${selectedEventId}/team/`,
+      const response = await api.post(
+        `/api/events/${selectedEventId}/team/`,
         {
           user: Number(userId),
           role: role,
@@ -113,7 +113,7 @@ function Team({ events = [] }) {
     setSuccess("");
 
     try {
-      await axios.delete(`http://127.0.0.1:8000/api/events/team/${memberId}/`, {
+      await api.delete(`/api/events/team/${memberId}/`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
+import api from "../api";
 
 import VendorBookings from "./VendorBookings";
 
@@ -50,7 +50,7 @@ function Vendors({ events = [] }) {
     try {
       setError("");
 
-      await axios.delete(`http://127.0.0.1:8000/api/vendors/${vendorId}/`, {
+      await api.delete(`/api/vendors/${vendorId}/`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -90,8 +90,8 @@ function Vendors({ events = [] }) {
       let response;
 
       if (editingVendorId) {
-        response = await axios.patch(
-          `http://127.0.0.1:8000/api/vendors/${editingVendorId}/`,
+        response = await api.patch(
+          `/api/vendors/${editingVendorId}/`,
           vendorData,
           {
             headers: {
@@ -106,8 +106,8 @@ function Vendors({ events = [] }) {
           ),
         );
       } else {
-        response = await axios.post(
-          "http://127.0.0.1:8000/api/vendors/",
+        response = await api.post(
+          "/api/vendors/",
           vendorData,
           {
             headers: {
@@ -152,13 +152,13 @@ function Vendors({ events = [] }) {
         setError("");
 
         const [vendorResponse, bookingResponse] = await Promise.all([
-          axios.get("http://127.0.0.1:8000/api/vendors/", {
+          api.get("/api/vendors/", {
             headers: {
               Authorization: `Bearer ${token}`,
             },
           }),
 
-          axios.get("http://127.0.0.1:8000/api/vendors/bookings/", {
+          api.get("/api/vendors/bookings/", {
             headers: {
               Authorization: `Bearer ${token}`,
             },

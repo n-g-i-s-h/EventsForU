@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
+import api from "../api";
 import { useNavigate, useParams } from "react-router-dom";
 
 function PublicEvents() {
@@ -41,14 +41,14 @@ function PublicEvents() {
 
       try {
         if (id) {
-          const response = await axios.get(
-            `http://127.0.0.1:8000/api/events/public/${id}/`,
+          const response = await api.get(
+            `/api/events/public/${id}/`,
           );
 
           setEvents([response.data]);
         } else {
-          const response = await axios.get(
-            "http://127.0.0.1:8000/api/events/public/",
+          const response = await api.get(
+            "/api/events/public/",
           );
 
           setEvents(
@@ -82,8 +82,8 @@ function PublicEvents() {
       setTicketError("");
 
       try {
-        const response = await axios.get(
-          `http://127.0.0.1:8000/api/tickets/public/${id}/`,
+        const response = await api.get(
+          `/api/tickets/public/${id}/`,
         );
 
         const data = Array.isArray(response.data)
@@ -124,8 +124,8 @@ function PublicEvents() {
     setRegistrationError("");
 
     try {
-      const response = await axios.post(
-        "http://127.0.0.1:8000/api/tickets/purchase/",
+      const response = await api.post(
+        "/api/tickets/purchase/",
         {
           full_name: registrationData.full_name,
           email: registrationData.email,
@@ -189,8 +189,8 @@ function PublicEvents() {
     setRegistrationMessage("");
 
     try {
-      const response = await axios.post(
-        "http://127.0.0.1:8000/api/payments/mpesa/stk-push/",
+      const response = await api.post(
+        "/api/payments/mpesa/stk-push/",
         {
           purchase_id: purchaseId,
           phone_number: pendingPurchase.phone_number,

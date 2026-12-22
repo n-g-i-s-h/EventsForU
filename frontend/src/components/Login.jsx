@@ -1,7 +1,7 @@
 
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import axios from 'axios';
+import api from "../api";
 
 function Login() {
   const navigate = useNavigate();
@@ -28,8 +28,8 @@ function Login() {
     setLoading(true);
 
     try {
-      const response = await axios.post(
-        'http://127.0.0.1:8000/api/accounts/login/',
+      const response = await api.post(
+        '/api/accounts/login/',
         formData
       );
 

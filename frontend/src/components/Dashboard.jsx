@@ -1,7 +1,7 @@
 
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import axios from "axios";
+import api from "../api";
 
 import Events from "./Events";
 import CreateEvent from "./CreateEvent";
@@ -62,10 +62,10 @@ function Dashboard() {
         };
 
         const [profileResponse, eventsResponse] = await Promise.all([
-          axios.get("http://127.0.0.1:8000/api/accounts/profile/", {
+          api.get("/api/accounts/profile/", {
             headers,
           }),
-          axios.get("http://127.0.0.1:8000/api/events/", {
+          api.get("/api/events/", {
             headers,
           }),
         ]);
@@ -83,7 +83,7 @@ function Dashboard() {
         // Fetch tasks for every event
         const taskResponses = await Promise.allSettled(
           fetchedEvents.map((event) =>
-            axios.get(`http://127.0.0.1:8000/api/events/${event.id}/tasks/`, {
+            api.get(`/api/events/${event.id}/tasks/`, {
               headers,
             }),
           ),
@@ -155,7 +155,7 @@ function Dashboard() {
     }
 
     try {
-      await axios.delete(`http://127.0.0.1:8000/api/events/${eventId}/`, {
+      await api.delete(`/api/events/${eventId}/`, {
         headers: getAuthHeaders(),
       });
 
@@ -202,8 +202,8 @@ function Dashboard() {
   const handleTaskCreated = async (taskData) => {
     const eventId = Number(selectedTaskEvent);
 
-    const response = await axios.post(
-      `http://127.0.0.1:8000/api/events/${eventId}/tasks/`,
+    const response = await api.post(
+      `/api/events/${eventId}/tasks/`,
       taskData,
       { headers: getAuthHeaders() },
     );
@@ -216,8 +216,8 @@ function Dashboard() {
 
   // Edit a task
   const handleTaskEdit = async (task, taskData) => {
-    const response = await axios.patch(
-      `http://127.0.0.1:8000/api/events/tasks/${task.id}/`,
+    const response = await api.patch(
+      `/api/events/tasks/${task.id}/`,
       taskData,
       { headers: getAuthHeaders() },
     );
@@ -243,7 +243,7 @@ function Dashboard() {
     }
 
     try {
-      await axios.delete(`http://127.0.0.1:8000/api/events/tasks/${taskId}/`, {
+      await api.delete(`/api/events/tasks/${taskId}/`, {
         headers: getAuthHeaders(),
       });
 
@@ -273,8 +273,8 @@ function Dashboard() {
           : "todo";
 
     try {
-      const response = await axios.patch(
-        `http://127.0.0.1:8000/api/events/tasks/${task.id}/`,
+      const response = await api.patch(
+        `/api/events/tasks/${task.id}/`,
         { status: nextStatus },
         { headers: getAuthHeaders() },
       );
