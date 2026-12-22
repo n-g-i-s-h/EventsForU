@@ -21,7 +21,7 @@ class Event(models.Model):
     )
 
     title = models.CharField(max_length=200)
-    slug = models.SlugField(max_length=220, unique=True, blank=True)
+    slug = models.SlugField(max_length=220, unique=True, blank=True, db_index=False)
     description = models.TextField(blank=True)
     date = models.DateField()
     start_time = models.TimeField()

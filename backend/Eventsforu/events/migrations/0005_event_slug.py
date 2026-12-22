@@ -32,7 +32,7 @@ class Migration(migrations.Migration):
             field=models.SlugField(
                 blank=True,
                 max_length=220,
-                null=True
+                null=True, db_index=False
             ),
         ),
         migrations.RunPython(
@@ -45,7 +45,7 @@ class Migration(migrations.Migration):
             field=models.SlugField(
                 blank=True,
                 max_length=220,
-                unique=True
+                unique=True,  db_index=False
             ),
         ),
     ]
